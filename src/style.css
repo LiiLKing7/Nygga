@@ -1,23 +1,38 @@
-@import "tailwindcss" source(none);
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
 @source "./ui";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --color-background: #000;
-  --color-foreground: #fff;
-  --color-muted: #303030;
-  --color-muted-foreground: #b5b5b5;
-  --color-primary: #fff;
-  --color-primary-foreground: #000;
-  --color-destructive: #c92132;
-  --color-ring: #fff;
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+}
+
+.dark {
+  --background: color-mix(in srgb, var(--color-neutral-950) 95%, white);
+  --foreground: var(--color-neutral-100);
+  --card: color-mix(in srgb, var(--background) 98%, white);
+  --muted: rgb(255 255 255 / 4%);
+  --muted-foreground: color-mix(in srgb, var(--color-neutral-500) 90%, white);
+  --primary: var(--color-neutral-100);
+  --primary-foreground: var(--color-neutral-800);
+  --destructive: color-mix(in srgb, var(--color-red-500) 90%, white);
+  --border: rgb(255 255 255 / 6%);
+  --ring: var(--color-neutral-500);
 }
 
 :root {
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #fff;
+  color: var(--foreground);
   color-scheme: dark;
-  background: #101010;
+  background: var(--background);
   font-synthesis: none;
 }
 
@@ -51,21 +66,14 @@ body {
   box-shadow: 0 20px 60px #0009;
 }
 
-.invite-frame {
-  height: 100%;
-  border-radius: 28px;
-  background: #262626;
-}
-
 .surface {
   display: grid;
   min-height: clamp(300px, 54svh, 550px);
   height: 100%;
   place-items: start center;
   padding: clamp(46px, 10vw, 76px) var(--card-gutter) 100px;
-  border: 1px solid #303030;
-  border-radius: 24px;
-  background: #000;
+  border-radius: 28px;
+  background: var(--card);
 }
 
 h1 {
@@ -97,7 +105,7 @@ h1 {
   min-height: var(--button-size);
   place-items: center;
   padding: 8px 6px;
-  border: 1px solid transparent;
+  border-style: solid;
   border-radius: 999px;
   overflow: hidden;
   font: inherit;
@@ -146,42 +154,46 @@ h1 {
 }
 
 .actions button:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 4px;
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 .actions .confirm {
   flex: 0 0 calc((100% - var(--action-gap)) / 2);
-  color: #000;
-  background: #fff;
 }
 
 .actions[data-declining="true"] .confirm {
   flex-basis: var(--button-size);
 }
 
-.actions .confirm:hover,
-.actions .confirm[aria-pressed="true"] {
-  background: #ddd;
-}
-
 .actions .decline {
   flex: 1;
-  color: #fff;
-  background: #c92132;
 }
 
-.actions .decline:hover {
-  background: #a61422;
+.footer {
+  display: grid;
+  justify-items: center;
+  padding: 0 16px 20px;
+}
+
+.stats-frame {
+  width: min(100%, 570px);
+}
+
+.stats-panel {
+  padding: 12px clamp(10px, 4vw, 24px);
+  border-style: solid;
+  border-color: var(--border);
 }
 
 .stats {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 24px;
-  justify-content: center;
-  margin: 14px 0 0;
-  color: #b5b5b5;
+  justify-content: space-evenly;
+  margin: 0;
+  color: var(--muted-foreground);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
@@ -192,22 +204,9 @@ h1 {
 }
 
 .stats dd {
-  color: #fff;
+  margin: 0;
+  color: var(--foreground);
   font-weight: 650;
-}
-
-.wordmark {
-  color: #e9e9e9;
-}
-
-.wordmark svg {
-  display: block;
-  width: 100%;
-  height: clamp(3rem, 15vw, 20rem);
-  fill: currentColor;
-  font-size: 169px;
-  font-weight: 900;
-  letter-spacing: -0.055em;
 }
 
 @media (prefers-reduced-motion: reduce) {

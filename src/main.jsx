@@ -15,25 +15,31 @@ const messages = {
   confirm: "Yay, ma nigga!😍",
 };
 
+const waveStyle = {
+  aberration: 0.45,
+  hairlineOpacity: 0,
+  rimStrength: 0.4,
+};
+
 function Message({ choice }) {
   return (
-    <Frame className="invite-frame">
-      <FramePanel className="surface">
-        <h1>{messages[choice]}</h1>
-      </FramePanel>
-    </Frame>
+    <div className="surface">
+      <h1>{messages[choice]}</h1>
+    </div>
   );
 }
 
 function Stats({ totals, unavailable }) {
-  if (unavailable && !totals) return <p className="stats">Stats unavailable</p>;
-
   return (
-    <dl className="stats" aria-label="Site activity">
-      <div><dt>Visitors</dt><dd>{totals?.visitors ?? "—"}</dd></div>
-      <div><dt>Confirms</dt><dd>{totals?.confirms ?? "—"}</dd></div>
-      <div><dt>Declines</dt><dd>{totals?.declines ?? "—"}</dd></div>
-    </dl>
+    <Frame className="stats-frame">
+      <FramePanel className="stats-panel">
+        <dl className="stats" aria-label={unavailable && !totals ? "Stats unavailable" : "Site activity"}>
+          <div><dt>Visitors</dt><dd>{totals?.visitors ?? "—"}</dd></div>
+          <div><dt>Confirms</dt><dd>{totals?.confirms ?? "—"}</dd></div>
+          <div><dt>Declines</dt><dd>{totals?.declines ?? "—"}</dd></div>
+        </dl>
+      </FramePanel>
+    </Frame>
   );
 }
 
@@ -82,6 +88,7 @@ function Invite() {
             className="wave-card"
             ref={wave}
             type="vertical"
+            waveStyle={waveStyle}
             palette={isDeclining ? "#ff263d" : "colorful"}
             revealedContent={<Message choice={to} />}
             style={{ width: "100%", borderRadius: 28, overflow: "hidden" }}
@@ -114,13 +121,10 @@ function Invite() {
           >
             <Message choice={from} />
           </DistortionWave>
-          <Stats totals={totals} unavailable={unavailable} />
         </div>
       </main>
-      <footer className="wordmark" aria-label="LiiLKing">
-        <svg viewBox="0 -12 1000 178" preserveAspectRatio="none" aria-hidden="true">
-          <text x="0" y="124" textLength="1000" lengthAdjust="spacingAndGlyphs">LiiLKing</text>
-        </svg>
+      <footer className="footer">
+        <Stats totals={totals} unavailable={unavailable} />
       </footer>
     </div>
   );
