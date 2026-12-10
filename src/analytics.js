@@ -23,21 +23,29 @@ function visitorId() {
   return visitor;
 }
 
+async function recordEvent(event) {
+  if (import.meta.env.MODE === "firebase") {
+    const { recordFirebaseEvent } = await import("./firebase-stats");
+    return recordFirebaseEvent(event);
+  }
+
+  const response = await fetch("/api/stats", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ visitor: visitorId(), event }),
+    keepalive: true,
+  });
+  if (!response.ok) throw new Error("Stats request failed");
+  return response.json();
+}
+
 export function useAnalytics() {
   const [totals, setTotals] = useState(null);
   const [unavailable, setUnavailable] = useState(false);
 
   const track = useCallback(async (event) => {
     try {
-      const response = await fetch("/api/stats", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ visitor: visitorId(), event }),
-        keepalive: true,
-      });
-      if (!response.ok) throw new Error("Stats request failed");
-
-      const latest = await response.json();
+      const latest = await recordEvent(event);
       setTotals((previous) => ({
         visitors: Math.max(previous?.visitors ?? 0, latest.visitors),
         confirms: Math.max(previous?.confirms ?? 0, latest.confirms),

@@ -1,3 +1,8 @@
 node_modules/
 dist/
+dist-firebase/
 .data/
+.firebase/
+firebase-debug.log*
+database-debug.log*
+firestore-debug.log*

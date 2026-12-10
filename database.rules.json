@@ -1,0 +1,36 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "inviteAnalytics": {
+      ".validate": "auth != null && newData.child('visitors').child(auth.uid).exists() && newData.child('totals').hasChildren(['visitors', 'confirms', 'declines']) && newData.child('totals/visitors').val() == (data.child('totals/visitors').exists() ? data.child('totals/visitors').val() : 0) + (data.child('visitors').child(auth.uid).exists() ? 0 : 1) && newData.child('totals/confirms').val() == (data.child('totals/confirms').exists() ? data.child('totals/confirms').val() : 0) + (newData.child('visitors').child(auth.uid).child('confirmed').val() == true && data.child('visitors').child(auth.uid).child('confirmed').val() != true ? 1 : 0) && newData.child('totals/declines').val() == (data.child('totals/declines').exists() ? data.child('totals/declines').val() : 0) + (newData.child('visitors').child(auth.uid).child('declined').val() == true && data.child('visitors').child(auth.uid).child('declined').val() != true ? 1 : 0)",
+      "visitors": {
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && auth.uid == $uid && newData.exists()",
+          ".validate": "newData.hasChildren(['firstSeenAt', 'confirmed', 'declined'])",
+          "firstSeenAt": {
+            ".validate": "newData.isNumber() && (data.exists() ? newData.val() == data.val() : newData.val() == now)"
+          },
+          "confirmed": {
+            ".validate": "newData.isBoolean() && (data.val() != true || newData.val() == true)"
+          },
+          "declined": {
+            ".validate": "newData.isBoolean() && (data.val() != true || newData.val() == true)"
+          },
+          "$other": { ".validate": false }
+        }
+      },
+      "totals": {
+        ".read": true,
+        ".write": "auth != null && auth.token.firebase.sign_in_provider == 'anonymous' && newData.exists()",
+        ".validate": "newData.hasChildren(['visitors', 'confirms', 'declines'])",
+        "visitors": { ".validate": "newData.isNumber()" },
+        "confirms": { ".validate": "newData.isNumber()" },
+        "declines": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      },
+      "$other": { ".validate": false }
+    }
+  }
+}
