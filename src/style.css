@@ -1,3 +1,18 @@
+@import "tailwindcss" source(none);
+@source "./ui";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-background: #000;
+  --color-foreground: #fff;
+  --color-muted: #303030;
+  --color-muted-foreground: #b5b5b5;
+  --color-primary: #fff;
+  --color-primary-foreground: #000;
+  --color-destructive: #c92132;
+  --color-ring: #fff;
+}
+
 :root {
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #fff;
@@ -14,27 +29,42 @@ body {
   margin: 0;
 }
 
-.stage {
+.site {
   display: grid;
   min-height: 100vh;
   min-height: 100svh;
+  grid-template-rows: 1fr auto;
+}
+
+.stage {
+  display: grid;
   place-items: center;
   padding: 24px 16px;
 }
 
-.stage > div {
+.invite {
   --card-gutter: clamp(18px, 5vw, 32px);
+  width: min(100%, 570px);
+}
+
+.wave-card {
   box-shadow: 0 20px 60px #0009;
+}
+
+.invite-frame {
+  height: 100%;
+  border-radius: 28px;
+  background: #262626;
 }
 
 .surface {
   display: grid;
-  min-height: clamp(365px, 98vw, 550px);
+  min-height: clamp(300px, 54svh, 550px);
   height: 100%;
   place-items: start center;
-  padding: clamp(54px, 14vw, 86px) var(--card-gutter) 110px;
+  padding: clamp(46px, 10vw, 76px) var(--card-gutter) 100px;
   border: 1px solid #303030;
-  border-radius: 28px;
+  border-radius: 24px;
   background: #000;
 }
 
@@ -63,6 +93,7 @@ h1 {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
+  height: auto;
   min-height: var(--button-size);
   place-items: center;
   padding: 8px 6px;
@@ -107,6 +138,7 @@ h1 {
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+  margin: 0;
 }
 
 .actions button:active {
@@ -141,6 +173,41 @@ h1 {
 
 .actions .decline:hover {
   background: #a61422;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  justify-content: center;
+  margin: 14px 0 0;
+  color: #b5b5b5;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats div {
+  display: flex;
+  gap: 6px;
+}
+
+.stats dd {
+  color: #fff;
+  font-weight: 650;
+}
+
+.wordmark {
+  color: #e9e9e9;
+}
+
+.wordmark svg {
+  display: block;
+  width: 100%;
+  height: clamp(3rem, 15vw, 20rem);
+  fill: currentColor;
+  font-size: 169px;
+  font-weight: 900;
+  letter-spacing: -0.055em;
 }
 
 @media (prefers-reduced-motion: reduce) {
