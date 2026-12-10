@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 const storageKey = "wave-invite.visitor";
+const useFirebase = import.meta.env.MODE === "firebase";
 let visitor;
 
 function visitorId() {
@@ -24,7 +25,7 @@ function visitorId() {
 }
 
 async function recordEvent(event) {
-  if (import.meta.env.MODE === "firebase") {
+  if (useFirebase) {
     const { recordFirebaseEvent } = await import("./firebase-stats");
     return recordFirebaseEvent(event);
   }
@@ -46,11 +47,13 @@ export function useAnalytics() {
   const track = useCallback(async (event) => {
     try {
       const latest = await recordEvent(event);
-      setTotals((previous) => ({
-        visitors: Math.max(previous?.visitors ?? 0, latest.visitors),
-        confirms: Math.max(previous?.confirms ?? 0, latest.confirms),
-        declines: Math.max(previous?.declines ?? 0, latest.declines),
-      }));
+      if (latest) {
+        setTotals((previous) => ({
+          visitors: Math.max(previous?.visitors ?? 0, latest.visitors),
+          confirms: Math.max(previous?.confirms ?? 0, latest.confirms),
+          declines: Math.max(previous?.declines ?? 0, latest.declines),
+        }));
+      }
       setUnavailable(false);
     } catch {
       setUnavailable(true);
@@ -59,6 +62,24 @@ export function useAnalytics() {
 
   useEffect(() => {
     void track("visit");
+    if (!useFirebase) return;
+
+    let disposed = false;
+    let unsubscribe;
+    import("./firebase-stats")
+      .then(({ subscribeToFirebaseTotals }) => {
+        if (!disposed) {
+          unsubscribe = subscribeToFirebaseTotals(setTotals, () => setUnavailable(true));
+        }
+      })
+      .catch(() => {
+        if (!disposed) setUnavailable(true);
+      });
+
+    return () => {
+      disposed = true;
+      unsubscribe?.();
+    };
   }, [track]);
 
   return { totals, unavailable, track };

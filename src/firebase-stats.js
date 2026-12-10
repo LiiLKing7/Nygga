@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { connectAuthEmulator, getAuth, signInAnonymously } from "firebase/auth";
-import { connectDatabaseEmulator, get, getDatabase, increment, ref, serverTimestamp, update } from "firebase/database";
+import { connectDatabaseEmulator, get, getDatabase, increment, onValue, ref, serverTimestamp, update } from "firebase/database";
 
 const useEmulators = import.meta.env.VITE_FIREBASE_EMULATORS === "1";
 const firebaseConfig = {
@@ -73,12 +73,16 @@ async function record(event) {
       if (error.code !== "PERMISSION_DENIED" || attempt >= 2) throw error;
     }
   }
-
-  return (await get(totalsRef)).val();
 }
 
 export function recordFirebaseEvent(event) {
   const result = pending.then(() => record(event));
   pending = result.catch(() => {});
   return result;
+}
+
+export function subscribeToFirebaseTotals(onTotals, onError) {
+  return onValue(totalsRef, (snapshot) => {
+    onTotals(snapshot.val() ?? { visitors: 0, confirms: 0, declines: 0 });
+  }, onError);
 }
