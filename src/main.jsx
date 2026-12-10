@@ -2,10 +2,10 @@ import React, { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { DistortionWave } from "distortion-waves";
-import { ChevronLeftIcon } from "lucide-react";
+import { ChevronLeftIcon, CircleCheckIcon, CircleXIcon, UsersIcon } from "lucide-react";
 import { useAnalytics } from "./analytics";
 import { Button } from "./ui/button";
-import { Frame, FramePanel } from "./ui/frame";
+import { Frame, FrameFooter, FramePanel } from "./ui/frame";
 import "./style.css";
 
 const messages = {
@@ -31,15 +31,22 @@ function Message({ choice }) {
 
 function Stats({ totals, unavailable }) {
   return (
-    <Frame className="stats-frame">
-      <FramePanel className="stats-panel">
-        <dl className="stats" aria-label={unavailable && !totals ? "Stats unavailable" : "Site activity"}>
-          <div><dt>Visitors</dt><dd>{totals?.visitors ?? "—"}</dd></div>
-          <div><dt>Confirms</dt><dd>{totals?.confirms ?? "—"}</dd></div>
-          <div><dt>Declines</dt><dd>{totals?.declines ?? "—"}</dd></div>
-        </dl>
-      </FramePanel>
-    </Frame>
+    <FrameFooter className="stats-footer">
+      <dl className="stats" aria-label={unavailable && !totals ? "Stats unavailable" : "Site activity"}>
+        <div>
+          <dt><UsersIcon aria-hidden="true" /> Visitors</dt>
+          <dd>{totals?.visitors ?? "—"}</dd>
+        </div>
+        <div>
+          <dt><CircleCheckIcon aria-hidden="true" /> Confirms</dt>
+          <dd>{totals?.confirms ?? "—"}</dd>
+        </div>
+        <div>
+          <dt><CircleXIcon aria-hidden="true" /> Declines</dt>
+          <dd>{totals?.declines ?? "—"}</dd>
+        </div>
+      </dl>
+    </FrameFooter>
   );
 }
 
@@ -83,49 +90,49 @@ function Invite() {
   return (
     <div className="site">
       <main className="stage">
-        <div className="invite">
-          <DistortionWave
-            className="wave-card"
-            ref={wave}
-            type="vertical"
-            waveStyle={waveStyle}
-            palette={isDeclining ? "#ff263d" : "colorful"}
-            revealedContent={<Message choice={to} />}
-            style={{ width: "100%", borderRadius: 28, overflow: "hidden" }}
-            overlay={
-              <div className="actions" data-declining={isDeclining} role="group" aria-label="Your answer">
-                <Button
-                  size="xl"
-                  type="button"
-                  className="confirm"
-                  aria-label={isDeclining ? "Back" : "Confirm"}
-                  aria-pressed={isDeclining ? undefined : to === "confirm"}
-                  onClick={confirm}
-                >
-                  <span className="label" aria-hidden="true">Confirm</span>
-                  <ChevronLeftIcon className="label alternate arrow" aria-hidden="true" />
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="xl"
-                  type="button"
-                  className="decline"
-                  aria-label={isDeclining ? "Yes, im sure" : "Decline"}
-                  onClick={decline}
-                >
-                  <span className="label" aria-hidden="true">Decline</span>
-                  <span className="label alternate" aria-hidden="true">Yes, im sure</span>
-                </Button>
-              </div>
-            }
-          >
-            <Message choice={from} />
-          </DistortionWave>
-        </div>
+        <Frame className="invite">
+          <FramePanel className="invite-panel">
+            <DistortionWave
+              ref={wave}
+              type="vertical"
+              waveStyle={waveStyle}
+              palette={isDeclining ? "#ff263d" : "colorful"}
+              revealedContent={<Message choice={to} />}
+              style={{ borderRadius: "inherit", overflow: "hidden" }}
+              overlay={
+                <div className="actions" data-declining={isDeclining} role="group" aria-label="Your answer">
+                  <Button
+                    size="xl"
+                    type="button"
+                    className="confirm"
+                    aria-label={isDeclining ? "Back" : "Confirm"}
+                    aria-pressed={isDeclining ? undefined : to === "confirm"}
+                    onClick={confirm}
+                  >
+                    <span className="label" aria-hidden="true">Confirm</span>
+                    <ChevronLeftIcon className="label alternate arrow" aria-hidden="true" />
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    size="xl"
+                    type="button"
+                    className="decline"
+                    aria-label={isDeclining ? "Yes, im sure" : "Decline"}
+                    onClick={decline}
+                  >
+                    <span className="label" aria-hidden="true">Decline</span>
+                    <span className="label alternate" aria-hidden="true">Yes, im sure</span>
+                  </Button>
+                </div>
+              }
+            >
+              <Message choice={from} />
+            </DistortionWave>
+          </FramePanel>
+          <Stats totals={totals} unavailable={unavailable} />
+        </Frame>
       </main>
-      <footer className="footer">
-        <Stats totals={totals} unavailable={unavailable} />
-      </footer>
+      <footer className="wordmark">LiiLKing</footer>
     </div>
   );
 }
