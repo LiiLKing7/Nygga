@@ -59,10 +59,203 @@ body {
   padding: 24px 16px;
 }
 
-.invite {
+.ticket-stage {
   --card-gutter: clamp(18px, 5vw, 32px);
+  --button-size: 49px;
   width: min(100%, 570px);
+  perspective: 900px;
+}
+
+.ticket {
+  display: grid;
+  transform-style: preserve-3d;
+  transform:
+    rotateX(var(--ticket-pitch, 0deg))
+    rotateY(calc(var(--ticket-yaw, 0deg) + var(--ticket-flip, 0deg)))
+    scale(var(--ticket-scale, 1));
+}
+
+/* Keep the canvas flat and still while DistortionWave measures and renders it. */
+.ticket-stage[data-wave-active="true"] > .ticket {
+  transform: rotateY(var(--ticket-flip, 0deg));
+}
+
+.ticket-stage[data-wave-active="true"] :is(.surface h1, .stats) {
+  transform: none;
+}
+
+.ticket-stage[data-wave-active="true"] :is(.glass-button, .glass-button-content) {
+  translate: none;
+}
+
+.invite {
   border-radius: 24px;
+  height: 100%;
+}
+
+.ticket-face {
+  grid-area: 1 / 1;
+  min-width: 0;
+  backface-visibility: hidden;
+}
+
+.ticket-back {
+  transform: rotateY(180deg);
+}
+
+.panel-beam-back {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.ticket-stage[data-turning="true"] .panel-beam-back::before,
+.ticket-stage[data-turning="true"] .panel-beam-back::after,
+.ticket-stage[data-turning="true"] .panel-beam-back > [data-beam-bloom] {
+  visibility: hidden;
+}
+
+.glass-button {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgb(205 228 250 / 39%);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+  translate: calc(var(--depth-x, 0px) * 0.56) calc(var(--depth-y, 0px) * 0.56);
+}
+
+.glass-button[data-glass="false"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.glass-button[data-glass="false"].decline {
+  background: var(--destructive);
+  color: white;
+}
+
+.glass-button[data-glass="false"],
+.glass-button[data-glass="false"] .glass-button-content {
+  translate: none;
+}
+
+.glass-button-lens {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(148 192 231 / 6%);
+  pointer-events: none;
+}
+
+.glass-button-content {
+  position: relative;
+  min-width: 0;
+  pointer-events: none;
+  translate: calc(var(--depth-x, 0px) * -0.64) calc(var(--depth-y, 0px) * -0.64);
+}
+
+.ticket-toggle {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  min-height: 32px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.ticket-toggle .glass-button-content {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ticket-toggle svg {
+  width: 14px;
+  height: 14px;
+}
+
+.social-link:hover {
+  background: var(--muted);
+}
+
+.ticket-toggle:focus-visible,
+.social-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.social-panel {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 64px var(--card-gutter) 28px;
+  background: var(--card);
+}
+
+.social-content {
+  width: min(100%, 336px);
+  transform: translate(calc(var(--depth-x, 0px) * 0.9), calc(var(--depth-y, 0px) * 0.9));
+}
+
+.social-content h2 {
+  margin: 0 0 20px;
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.065em;
+}
+
+.social-links {
+  display: grid;
+  gap: 8px;
+}
+
+.social-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--background);
+  color: var(--foreground);
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.social-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--muted);
+}
+
+.social-icon svg,
+.social-arrow {
+  width: 18px;
+  height: 18px;
+}
+
+.social-label {
+  display: grid;
+  gap: 2px;
+  font-size: 0.875rem;
+}
+
+.social-label span,
+.social-arrow {
+  color: var(--muted-foreground);
+}
+
+.social-label span {
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
 }
 
 .invite-panel {
@@ -74,13 +267,25 @@ body {
   box-shadow: none;
 }
 
+.invite-panel::before {
+  box-shadow: none;
+}
+
 .surface {
   display: grid;
   min-height: clamp(300px, 54svh, 550px);
   height: 100%;
   place-items: center;
-  padding: clamp(46px, 10vw, 76px) var(--card-gutter) 100px;
+  padding: clamp(34px, 8vw, 64px) var(--card-gutter) 112px;
   background: var(--card);
+}
+
+.invite-panel .invite-ascii {
+  position: absolute;
+  inset: 0;
+  opacity: 0.72;
+  mask-image: linear-gradient(to top, #000 10%, #0008 42%, transparent 68%);
+  pointer-events: none;
 }
 
 h1 {
@@ -92,10 +297,10 @@ h1 {
   letter-spacing: -0.065em;
   text-align: center;
   text-wrap: balance;
+  transform: translate(calc(var(--depth-x, 0px) * 0.9), calc(var(--depth-y, 0px) * 0.9));
 }
 
 .actions {
-  --button-size: 49px;
   --action-gap: 12px;
   --action-ease: cubic-bezier(0.16, 1, 0.3, 1);
   position: absolute;
@@ -120,7 +325,7 @@ h1 {
   font-weight: 650;
   cursor: pointer;
   pointer-events: auto;
-  transition: flex-basis 540ms var(--action-ease), background-color 150ms ease, transform 150ms ease;
+  transition: flex-basis 540ms var(--action-ease), transform 150ms ease;
 }
 
 .actions .label {
@@ -128,6 +333,12 @@ h1 {
   line-height: 1;
   white-space: nowrap;
   transition: opacity 320ms var(--action-ease), transform 420ms var(--action-ease);
+}
+
+.actions .glass-button-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
 }
 
 .actions .alternate {
@@ -176,6 +387,21 @@ h1 {
 
 .actions .decline {
   flex: 1;
+  border-color: rgb(255 162 185 / 42%);
+}
+
+.actions .decline .glass-button-lens {
+  background: rgb(237 123 156 / 7%);
+}
+
+.ticket-toggle:hover,
+.actions .confirm:hover,
+.actions .confirm[aria-pressed="true"] {
+  border-color: rgb(225 238 255 / 47%);
+}
+
+.actions .decline:hover {
+  border-color: rgb(255 162 185 / 63%);
 }
 
 .wordmark {
@@ -198,6 +424,19 @@ h1 {
   content: "";
 }
 
+.wordmark-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.wordmark-brand img {
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .stats-footer {
   padding: 14px 12px;
 }
@@ -211,6 +450,7 @@ h1 {
   color: var(--muted-foreground);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
+  transform: translate(calc(var(--depth-x, 0px) * 0.25), calc(var(--depth-y, 0px) * 0.25));
 }
 
 .stats div,
@@ -232,8 +472,23 @@ h1 {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .invite-ascii {
+    display: none;
+  }
+
   .actions button,
-  .actions .label {
+  .actions .label,
+  .social-link {
     transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-button {
+    background: var(--card);
+  }
+
+  .glass-button-lens {
+    display: none;
   }
 }
