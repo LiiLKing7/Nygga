@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { DistortionWave } from "distortion-waves";
 import { ChevronLeftIcon, CircleCheckIcon, CircleXIcon, UsersIcon } from "lucide-react";
-import siteLogo from "./assets/liil-nyg-logo.jpg";
+import siteLogo from "./assets/liil-nyg-logo-transparent.png";
 import { useAnalytics } from "./analytics";
 import { GlassButton } from "./glass-button";
 import GradientASCII from "./gradient-ascii/GradientASCII";

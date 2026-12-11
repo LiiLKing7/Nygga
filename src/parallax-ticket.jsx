@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { BorderBeam } from "border-beam";
 import { ArrowLeftIcon, ArrowUpRightIcon, AtSignIcon, CameraIcon, SendIcon } from "lucide-react";
-import { GlassButton, GlassEnabled } from "./glass-button";
+import { GlassEnabled } from "./glass-button";
 import { Frame, FramePanel } from "./ui/frame";
 
 const tilt = 14;
@@ -159,10 +159,12 @@ export function ParallaxTicket({ children, footer, waveActive }) {
           <GlassEnabled.Provider value={!flipped && !turning}>
             <FramePanel className="invite-panel">
               {children}
-              <GlassButton ref={frontButton} className="ticket-toggle" onClick={toggle}>
-                <AtSignIcon aria-hidden="true" />
-                Socials
-              </GlassButton>
+              <button type="button" ref={frontButton} className="ticket-toggle socials-toggle" onClick={toggle}>
+                <span className="socials-toggle-content">
+                  <AtSignIcon aria-hidden="true" />
+                  Socials
+                </span>
+              </button>
             </FramePanel>
           </GlassEnabled.Provider>
           {footer}
@@ -180,10 +182,10 @@ export function ParallaxTicket({ children, footer, waveActive }) {
               active={flipped && !turning}
             >
               <FramePanel className="invite-panel social-panel">
-              <GlassButton ref={backButton} className="ticket-toggle" onClick={toggle}>
+              <button type="button" ref={backButton} className="ticket-toggle" onClick={toggle}>
                 <ArrowLeftIcon aria-hidden="true" />
                 Back to invite
-              </GlassButton>
+              </button>
               <div className="social-content">
                 <h2>LiiL.NYG</h2>
                 <nav className="social-links" aria-label="LiiL.NYG social profiles">
